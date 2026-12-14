@@ -1,0 +1,65 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!21 &2100000
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: Crystal 2
+  m_Shader: {fileID: 4800000, guid: 9145a7085e5c94bb2859b8e61e5dd1c4, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords:
+  - _ZONETRANSIENT_ON
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 0
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs:
+    - _FloraBus:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    m_Ints: []
+    m_Floats:
+    - _Displace: 0.06
+    - _Emission: 3.5
+    - _FloraBrightness: 1
+    - _FloraSpeed: 1
+    - _Fresnel: 2.6
+    - _Metallic: 0.18
+    - _Mode: 0
+    - _Motion: 0.26
+    - _Opacity: 0.96
+    - _Phase: 0
+    - _Roughness: 0.21
+    - _Thickness: 1
+    - _Wave: 0.55
+    - _Wire: 0.64
+    - _ZWrite: 1
+    - _ZoneGain: 1
+    - _ZoneTransient: 1
+    m_Colors:
+    - _BaseColor: {r: 0.18039216, g: 0.18039216, b: 0.18039216, a: 1}
+    - _EdgeColor: {r: 0.92156863, g: 0.92156863, b: 0.92156863, a: 1}
+    - _EmissionColor: {r: 1, g: 1, b: 1, a: 1}
+    - _FloraLocalPlayerPos: {r: 0, g: 0, b: 0, a: 0}
+    - _FloraState: {r: 1, g: 1, b: 1, a: 1}
+    - _Limit0: {r: 0, g: 1, b: 1, a: 0}
+    - _Limit1: {r: 0, g: 1, b: 1, a: 0}
+    - _Limit2: {r: 0, g: 1, b: 1, a: 0}
+    - _Limit3: {r: 0, g: 1, b: 1, a: 0}
+    - _Route0: {r: 1, g: 1, b: 0.48, a: 0}
+    - _Route1: {r: 1, g: 3, b: 0.42, a: 0}
+    - _Route2: {r: 6, g: 9, b: 0.7, a: 0}
+    - _Route3: {r: 5, g: 11, b: 0.83, a: 0}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1

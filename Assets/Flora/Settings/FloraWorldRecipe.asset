@@ -1,0 +1,39 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7d713dee911294f2ab2a7db1c14cc3be, type: 3}
+  m_Name: FloraWorldRecipe
+  m_EditorClassIdentifier: Assembly-CSharp-Editor::Flora.FloraWorldRecipe
+  seed: 144
+  globalScale: 1
+  environmentRotation: 0
+  background: {r: 0.019607844, g: 0.019607844, b: 0.019607844, a: 1}
+  ambient: {r: 0.06666667, g: 0.06666667, b: 0.06666667, a: 1}
+  fogDensity: 0.015
+  lightIntensity: 0.32
+  flowerDensity: 15
+  distributionRadius: 7.2
+  ringCount: 6
+  floorWaveIntensity: 0.15
+  particleDensity: 135
+  enableParticles: 1
+  fibonacci: {fileID: 0}
+  rose: {fileID: 0}
+  superformula: {fileID: 0}
+  spiral: {fileID: 0}
+  branch: {fileID: 0}
+  music: {fileID: 0}
+  animationSpeed: 0.7
+  audioIntensity: 0.85
+  brightness: 0.92
+  enableShockwaves: 1
+  reduceMotion: 0
+  quality: 1

@@ -1,0 +1,207 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f60e684022a444cc7b2c2a315655df81, type: 3}
+  m_Name: Exhibition Channels
+  m_EditorClassIdentifier: Assembly-CSharp::FloraChannelProfile
+  channels:
+  - enabled: 1
+    gain: 5
+    sensitivity: 1
+    threshold: 0.022
+    responseIntensity: 1
+    attackSeconds: 0.045
+    releaseSeconds: 0.19
+    smoothingSeconds: 0.04
+    minimum: 0
+    maximum: 1
+    responseExponent: 0.86
+    invert: 0
+    fromHz: 20
+    toHz: 60
+    cooldownSeconds: 0.165
+    decaySeconds: 0.115
+  - enabled: 1
+    gain: 5
+    sensitivity: 1
+    threshold: 0.022
+    responseIntensity: 1
+    attackSeconds: 0.24
+    releaseSeconds: 0.58
+    smoothingSeconds: 0.13
+    minimum: 0
+    maximum: 1
+    responseExponent: 0.86
+    invert: 0
+    fromHz: 60
+    toHz: 250
+    cooldownSeconds: 0.165
+    decaySeconds: 0.115
+  - enabled: 1
+    gain: 5
+    sensitivity: 1
+    threshold: 0.022
+    responseIntensity: 1
+    attackSeconds: 0.045
+    releaseSeconds: 0.19
+    smoothingSeconds: 0.04
+    minimum: 0
+    maximum: 1
+    responseExponent: 0.86
+    invert: 0
+    fromHz: 250
+    toHz: 500
+    cooldownSeconds: 0.165
+    decaySeconds: 0.115
+  - enabled: 1
+    gain: 5
+    sensitivity: 1
+    threshold: 0.022
+    responseIntensity: 1
+    attackSeconds: 0.045
+    releaseSeconds: 0.19
+    smoothingSeconds: 0.04
+    minimum: 0
+    maximum: 1
+    responseExponent: 0.86
+    invert: 0
+    fromHz: 500
+    toHz: 2000
+    cooldownSeconds: 0.165
+    decaySeconds: 0.115
+  - enabled: 1
+    gain: 5
+    sensitivity: 1
+    threshold: 0.022
+    responseIntensity: 1
+    attackSeconds: 0.045
+    releaseSeconds: 0.19
+    smoothingSeconds: 0.04
+    minimum: 0
+    maximum: 1
+    responseExponent: 0.86
+    invert: 0
+    fromHz: 2000
+    toHz: 4000
+    cooldownSeconds: 0.165
+    decaySeconds: 0.115
+  - enabled: 1
+    gain: 13
+    sensitivity: 1
+    threshold: 0.022
+    responseIntensity: 1
+    attackSeconds: 0.045
+    releaseSeconds: 0.19
+    smoothingSeconds: 0.04
+    minimum: 0
+    maximum: 1
+    responseExponent: 0.86
+    invert: 0
+    fromHz: 4000
+    toHz: 8000
+    cooldownSeconds: 0.165
+    decaySeconds: 0.115
+  - enabled: 1
+    gain: 18
+    sensitivity: 1
+    threshold: 0.022
+    responseIntensity: 1
+    attackSeconds: 0.045
+    releaseSeconds: 0.19
+    smoothingSeconds: 0.04
+    minimum: 0
+    maximum: 1
+    responseExponent: 0.86
+    invert: 0
+    fromHz: 8000
+    toHz: 11800
+    cooldownSeconds: 0.165
+    decaySeconds: 0.115
+  - enabled: 1
+    gain: 5
+    sensitivity: 1
+    threshold: 0.07
+    responseIntensity: 1
+    attackSeconds: 0.008
+    releaseSeconds: 0.035
+    smoothingSeconds: 0.013
+    minimum: 0
+    maximum: 1
+    responseExponent: 0.86
+    invert: 0
+    fromHz: 40
+    toHz: 155
+    cooldownSeconds: 0.165
+    decaySeconds: 0.115
+  - enabled: 1
+    gain: 5
+    sensitivity: 1
+    threshold: 0.07
+    responseIntensity: 1
+    attackSeconds: 0.008
+    releaseSeconds: 0.035
+    smoothingSeconds: 0.013
+    minimum: 0
+    maximum: 1
+    responseExponent: 0.86
+    invert: 0
+    fromHz: 250
+    toHz: 2200
+    cooldownSeconds: 0.165
+    decaySeconds: 0.115
+  - enabled: 1
+    gain: 5
+    sensitivity: 1
+    threshold: 0.07
+    responseIntensity: 1
+    attackSeconds: 0.008
+    releaseSeconds: 0.035
+    smoothingSeconds: 0.013
+    minimum: 0
+    maximum: 1
+    responseExponent: 0.86
+    invert: 0
+    fromHz: 5100
+    toHz: 11000
+    cooldownSeconds: 0.065
+    decaySeconds: 0.115
+  - enabled: 1
+    gain: 1.65
+    sensitivity: 1
+    threshold: 0.022
+    responseIntensity: 1
+    attackSeconds: 0.045
+    releaseSeconds: 0.19
+    smoothingSeconds: 0.04
+    minimum: 0
+    maximum: 1
+    responseExponent: 0.86
+    invert: 0
+    fromHz: 0
+    toHz: 0
+    cooldownSeconds: 0.165
+    decaySeconds: 0.115
+  - enabled: 1
+    gain: 1.65
+    sensitivity: 1
+    threshold: 0.07
+    responseIntensity: 1
+    attackSeconds: 0.008
+    releaseSeconds: 0.035
+    smoothingSeconds: 0.013
+    minimum: 0
+    maximum: 1
+    responseExponent: 0.86
+    invert: 0
+    fromHz: 0
+    toHz: 0
+    cooldownSeconds: 0.165
+    decaySeconds: 0.115
