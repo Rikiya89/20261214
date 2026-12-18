@@ -54,7 +54,6 @@ Shader "Flora/Noir/Lamina"
             #include "../../Shaders/Core/FloraSurface.hlsl"
             #include "Noir.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DeclareOpaqueTexture.hlsl"
-            float _LaminaDepth, _LaminaRefraction;
 
             // Each whorl is a thin sheet. The actual framebuffer shows through
             // between lobes. Only a fraction of the transmission is bent: URP's
@@ -129,6 +128,7 @@ Shader "Flora/Noir/Lamina"
                 thread*=.67+.33*smoothstep(.2,.68,radial);
                 float spark=focus*_Emission*(.098+.27*max(lip,rim)+.25*knife)*(.86+.21*i.world.w+.18*_NoirBand.w);
                 result+=(intensity*mirror+silver*thread+_EmissionColor.rgb*heart*spark)*_FloraBrightness;
+                result+=FloraAccent(radial,thread)*_NoirMix.x*_FloraBrightness;
                 result=lerp(result,NoirAir(result,i.world.xyz),alpha);
                 return float4(MixFog(result,i.fogCoord),alpha);
             }

@@ -18760,7 +18760,7 @@ MonoBehaviour:
   softbox: 1
   contact: 0.71
   optics: {fileID: 1864150317}
-  tone: 1
+  tone: 2
   exposure: 0.17
   contrast: 4
   saturation: 4
@@ -18771,7 +18771,7 @@ MonoBehaviour:
   edgePolish: 1.07
   heart: 1.14
   bloom: 0.29
-  threshold: 0.83
+  threshold: 0.94
   scatter: 0.46
   harmony: 0.9
   attack: 0.125

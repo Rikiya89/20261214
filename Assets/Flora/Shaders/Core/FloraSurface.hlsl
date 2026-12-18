@@ -9,7 +9,11 @@ float4 _BaseColor, _EdgeColor, _EmissionColor, _FloraState, _FloraLocalPlayerPos
 float4 _Route0, _Route1, _Route2, _Route3, _Limit0, _Limit1, _Limit2, _Limit3;
 float _FloraSpeed, _FloraBrightness, _Phase, _Motion, _Wave, _Mode, _ZoneGain, _ZoneTransient;
 float _Wire, _Thickness, _Emission, _Opacity, _Fresnel, _Displace, _Roughness, _Metallic;
+float _Surface, _Metres, _Relief, _Wash, _Sheen;
+float _LaminaDepth, _LaminaRefraction;
+float _PaneScale, _PaneIOR, _PaneEdge;
 CBUFFER_END
+#include "AudioReactive.hlsl"
 struct FloraIn
 {
     float4 vertex : POSITION;
@@ -87,7 +91,7 @@ FloraOut FloraVert(FloraIn v)
         }
         float shape=motion*growth;
         p*=1.0+motion*(.014*beat+.13*Signal(routes,0));
-        p.xz*=1.0+shape*(.19*Signal(routes,1)+.04*a*wave);
+        p.xz*=1.0+shape*(.045*rad*_AudioBass*FloraResponse()+.19*Signal(routes,1)+.04*a*wave);
         p.y+=shape*(.14*Signal(routes,3)*rad*rad+.10*Signal(routes,4)+.035*wave*a);
         p.xz=RotateFlora(p.xz,shape*(.035*beat+.24*Signal(routes,2)+.08*sin(t*(.21+.12*Signal(routes,8))+phase)));
         p+=n*shape*(_Displace*(.22*wave+.65*Signal(routes,5)+.18*a*wave)+.045*pulse);
@@ -173,6 +177,7 @@ float4 FloraFrag(FloraOut i):SV_Target
         float3 sheen=lerp(_EdgeColor.rgb,_BaseColor.rgb,_Metallic);
         rgb=_BaseColor.rgb*(.4+.55*light)+sheen*shine*(.24+.22*_Metallic);
         rgb+=luminance*(_EmissionColor.rgb*(.09+.17*pulse+.44*fresnel+.32*i.world.w)+_EdgeColor.rgb*edge*wire);
+        rgb+=FloraAccent(saturate(i.uv.z),edge);
         alpha*=saturate(.73+.27*fresnel+.16*edge);
         if(_FloraState.w<.5) alpha=lerp(alpha,1.0,.6);
     }

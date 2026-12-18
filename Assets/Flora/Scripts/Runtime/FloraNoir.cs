@@ -20,7 +20,7 @@ namespace Flora
         [Range(0,1)] public float contact=.71f;
         [Header("02  /  Cinematic exposure")]
         public Volume optics;
-        public TonemappingMode tone=TonemappingMode.Neutral;
+        public TonemappingMode tone=TonemappingMode.ACES;
         [Range(-.8f,.8f),Tooltip("Fixed exposure in stops. Never beat modulated.")] public float exposure=.17f;
         [Range(-10,15)] public float contrast=4;
         [Range(-15,15)] public float saturation=4;
@@ -34,7 +34,7 @@ namespace Flora
         [Header("05  /  Emission")]
         [Range(.3f,1.7f)] public float heart=1.14f;
         [Range(0,.8f)] public float bloom=.29f;
-        [Range(.60f,1.45f)] public float threshold=.83f;
+        [Range(.60f,1.45f)] public float threshold=.94f;
         [Range(.2f,.7f)] public float scatter=.46f;
         [Header("06  /  Audio reactivity")]
         [Range(0,1.5f)] public float harmony=.9f;
@@ -64,6 +64,8 @@ namespace Flora
         AntialiasingMode originalAA;
         AntialiasingQuality originalQuality;
         bool originalPost;
+        static readonly int Beat=Shader.PropertyToID("_AudioBeat");
+        Vignette vignette;
         Bloom halo;
         Tonemapping tonemap;
         ColorAdjustments grade;
@@ -84,6 +86,8 @@ namespace Flora
             // profile is Unity's local runtime instance, never the shared asset.
             var p=optics.profile;
             if(!p.TryGet(out halo)||!p.TryGet(out tonemap)||!p.TryGet(out grade)||!p.TryGet(out balance))return;
+            if(!p.TryGet(out vignette))vignette=p.Add<Vignette>();
+            vignette.intensity.Override(.16f);
             grade.active=balance.active=true;started=true;
             RenderPipelineManager.beginCameraRendering+=Begin;
             RenderPipelineManager.endCameraRendering+=End;
@@ -120,7 +124,9 @@ namespace Flora
             }
             OpticalBands=optic;
             amplitude=Ease(amplitude,active?m.levels[10]*drive*2.8f:0,dt*.63f);
-            key.intensity=keyLevel;
+            float impulse=active&&m.shockwaves?Mathf.Clamp01(Shader.GetGlobalFloat(Beat)*drive):0;
+            key.intensity=keyLevel*(1+.16f*impulse);
+            vignette.active=!low;
             // Nocturne has already supplied new absolute values earlier this frame.
             if(practicals&&practicals.isActiveAndEnabled&&m.isActiveAndEnabled){
                 Gain(practicals.entrance,bounce*.84f);
@@ -133,7 +139,7 @@ namespace Flora
             bool color=iris.palette==FloraIris.Look.Spectrum;
             grade.postExposure.value=exposure;grade.contrast.value=contrast;grade.saturation.value=color?saturation:0;
             balance.temperature.value=color?temperature:0;tonemap.mode.value=tone;
-            halo.intensity.value=low?0:bloom;halo.scatter.value=scatter;halo.threshold.value=threshold;
+            halo.intensity.value=low?0:bloom*(1+.32f*impulse);halo.scatter.value=scatter;halo.threshold.value=threshold;
             cameraData.renderPostProcessing=originalPost&&(!low||postOnLow);
             bool aa=smoothDesktopEdges&&!low&&!eye.stereoEnabled;
             cameraData.antialiasing=aa?AntialiasingMode.SubpixelMorphologicalAntiAliasing:originalAA;
@@ -168,6 +174,7 @@ namespace Flora
             if(!started)return;
             if(cameraData){cameraData.renderPostProcessing=originalPost;cameraData.antialiasing=originalAA;cameraData.antialiasingQuality=originalQuality;}
             if(key)key.intensity=oldKey;if(capture)capture.intensity=oldCapture;
+            if(vignette)vignette.active=false;
             if(halo)halo.intensity.value=0;if(grade)grade.active=false;if(balance)balance.active=false;
             if(tonemap)tonemap.mode.value=TonemappingMode.None;
             started=false;

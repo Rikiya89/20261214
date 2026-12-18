@@ -42,9 +42,56 @@ namespace Flora
             eye.localRotation=Quaternion.Euler(pitch,0,0);
         }
 
+        // Opt-in gallery framing. Keep the listener and player together.
+        Camera shot;
+        FloraAudioManager audioManager;
+        Vector3 savedPosition;
+        float savedPitch,savedHeading,savedFall,savedFov,elapsed;
+        static readonly int Beat=Shader.PropertyToID("_AudioBeat");
+
+        public void ToggleCapture()
+        {
+            if(shot){EndCapture();return;}
+            var iris=FindAnyObjectByType<FloraIris>();
+            if(!gallery||!iris||!iris.galleryCamera||iris.galleryCamera.transform!=eye||!iris.manager)return;
+            shot=iris.galleryCamera;
+            audioManager=iris.manager;
+            savedPosition=transform.localPosition;
+            savedPitch=pitch;savedHeading=heading;savedFall=fall;savedFov=shot.fieldOfView;
+            elapsed=0;
+            Visit(3);
+            shot.fieldOfView=76;
+            motor.enabled=false;
+        }
+
+        void OnDisable(){EndCapture();}
+        void EndCapture()
+        {
+            if(!shot)return;
+            shot.fieldOfView=savedFov;
+            shot=null;
+            transform.localPosition=savedPosition;
+            pitch=savedPitch;heading=savedHeading;fall=savedFall;
+            Orient();
+            motor.enabled=true;
+        }
+
         void Update()
         {
             var k=Keyboard.current;
+            if(k!=null&&k.cKey.wasPressedThisFrame){ToggleCapture();return;}
+            if(shot)
+            {
+                if(!audioManager||k!=null&&k.escapeKey.wasPressedThisFrame){EndCapture();return;}
+                bool move=!audioManager.reduceMotion&&audioManager.quality>0;
+                if(move)elapsed+=Time.deltaTime*audioManager.animationSpeed;
+                float push=.5f-.5f*Mathf.Cos(elapsed*Mathf.PI/8);
+                float beat=move&&audioManager.shockwaves?Mathf.Clamp01(Shader.GetGlobalFloat(Beat)*audioManager.reactionIntensity):0;
+                shot.fieldOfView=76-18*push-.55f*beat;
+                heading=4*push;
+                Orient();
+                return;
+            }
             var m=Mouse.current;
             var axis=Vector2.zero;
             if(k!=null)

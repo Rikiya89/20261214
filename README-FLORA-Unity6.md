@@ -25,6 +25,10 @@
 | 4 | The Resonance Core | 極座標のバラ曲線、超公式、葉序と波紋 |
 | 5 | Silent Bloom | 強い過渡反応を抑えた静かな区画と操作盤 |
 
+## 展示版の撮影モード
+
+`Assets/Flora/Scenes/Flora_World_Exhibition_Textured.unity` の Play 中に Game ビューで **C** を押すと、Resonance Core の正面に移動します。標準速度では8秒かけて花弁に寄り、8秒で元の画角に戻ります。**C** または **Esc** で撮影前の位置・向き・画角に戻ります。Low または Reduce Motion では画角の変化と拍の揺れが止まります。録画は開始しません。
+
 ## 編集
 
 - **構成と楽曲**：Play を停止し、`Tools → FLORA → 01 - World settings` で設定を選択。Project に取り込んだ再生権限のある AudioClip を **Music** にドラッグします。**02 - Build new world** で別のシーンを作成し、選択されたシーンを開いて再生します。**03 - Build audio test** は小規模版です。いずれも元のシーンを上書きしません。

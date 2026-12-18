@@ -15,6 +15,12 @@ Shader "Flora/Graphite Relief"
     [Toggle] _ZoneTransient("Percussion and shockwaves",Float)=1
     _Wave("Ring wash", Range(0,1))=.65
     _Emission("Reactive light",Range(0,2))=.8
+    // Shared FloraVert inputs. The floor stays flat.
+    [HideInInspector] _Displace("Displacement",Float)=0
+    [HideInInspector] _Motion("Motion",Float)=0
+    [HideInInspector] _Phase("Phase",Float)=0
+    [HideInInspector] _Opacity("Opacity",Float)=1
+    [HideInInspector] _FloraLocalPlayerPos("Observer",Vector)=(0,0,0,0)
     [HideInInspector] _Mode("Floor",Float)=2
     [HideInInspector] _FloraBus("Audio bus",2D)="black"{}
     [HideInInspector] _FloraState("Intensity Motion Wave Quality",Vector)=(1,1,1,1)
@@ -68,7 +74,6 @@ Shader "Flora/Graphite Relief"
       TEXTURE2D(_Stone); SAMPLER(sampler_Stone);
       TEXTURE2D(_Matte); SAMPLER(sampler_Matte);
       TEXTURE2D(_Grain); SAMPLER(sampler_Grain);
-      float _Surface, _Metres, _Relief, _Wash, _Sheen;
 
       float bell(float d) { return exp2(-d*d); }
       #include "Folio.hlsl"

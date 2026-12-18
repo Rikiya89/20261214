@@ -37,6 +37,6 @@ Play Mode in AudioTest and the textured exhibition played First Light and produc
 
 |Phase|Acceptance criteria|Status|
 |---|---|---|
-|3|Shared HLSL, material checks, palette, optics, camera and performance|Pending approval|
+|3|Shared HLSL, material checks, palette, optics, camera and performance|Implemented|
 |4|ASSETS.md and licenses for any approved manual imports|Optional|
 |5|Portrait preset, 60 fps timing, verified export and loop assessment|Pending approval|

@@ -57,10 +57,8 @@ Shader "Flora/Noir/Cut Obsidian"
             #include "../../Shaders/Core/FloraSurface.hlsl"
             #include "Noir.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DeclareOpaqueTexture.hlsl"
-            float _LaminaDepth, _LaminaRefraction;
 
 
-            float _PaneScale, _PaneIOR, _PaneEdge;
             // Matched front/rear vertices share UVs, growth colour, normals
             // and one original deformation anchor. Never inflate the front.
             FloraOut ShellVert(FloraIn v, float4 anchor : TEXCOORD2)
@@ -151,6 +149,7 @@ Shader "Flora/Noir/Cut Obsidian"
                 silver+=_EdgeColor.rgb*(edgeHue*cutLight+ice*lip*(.085+.106*wire)*(1-side));
                 float heart=pow(1-radial,4)*_Emission*(.072+.15*rim)*(.87+.13*i.world.w);
                 color+=(silver+_EmissionColor.rgb*heart)*_FloraBrightness;
+                color+=FloraAccent(radial,lip)*_NoirMix.x*_FloraBrightness;
                 color=lerp(color,NoirAir(color,i.world.xyz),alpha);
                 return float4(MixFog(color,i.fogCoord),alpha);
             }
