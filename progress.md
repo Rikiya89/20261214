@@ -8,13 +8,18 @@
 - [x] Review compatibility, allocations, audio response, reference image, presentation and capture risks.
 - [x] Document priorities, verification limits and the approval gate.
 
-**Approval gate** — Stop here until Master approves implementation. No later phase has started.
+## Phase 1 · complete
+
+- [x] Confirm and install Unity 6000.7.1f1 LTS (Apple silicon, editor only).
+- [x] Migrate using Unity-generated files, update built-in packages and preserve the dependency list.
+- [x] Resolve four editor lifecycle warnings, verify no obsolete API diagnostics and confirm Render Graph.
+- [x] Render the exhibition camera and compile all 15 project shaders on Metal. Record 80 stage checks and 66 SRP compatibility results in [AUDIT.md](AUDIT.md).
+- [x] Keep audio, scene authoring, shader polish and capture work outside Phase 1.
 
 ## Planned scope after approval
 
 |Phase|Acceptance criteria|Status|
 |---|---|---|
-|1|Confirm LTS and compile baseline. Migrate only if required.|Conditional|
 |2|Single analyzer, preset, clip/mic, globals, legacy routes, GC measurement|Pending approval|
 |3|Shared HLSL, material checks, palette, optics, camera and performance|Pending approval|
 |4|ASSETS.md and licenses for any approved manual imports|Optional|

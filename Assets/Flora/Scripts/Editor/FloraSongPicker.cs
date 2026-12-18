@@ -7,6 +7,8 @@ using UnityEngine.Networking;
 using UnityEngine.SceneManagement;
 
 [CustomEditor(typeof(FloraAudioManager))]
+// Clean must abort and dispose the preview request before clearing its static reference.
+[Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
 public sealed class FloraSongPicker : Editor
 {
     const string Menu = "Tools/FLORA/04 - 音源ファイルを選ぶ _F8";

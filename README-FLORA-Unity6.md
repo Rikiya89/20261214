@@ -1,6 +1,6 @@
 # FLORA / Harmonic Geometry · Unity 6
 
-**開くプロジェクト：** `20261214`（Unity 6000.6.7f1 / URP 17.6.0 / Input System）。
+**開くプロジェクト：** `20261214`（Unity 6000.7.1f1 LTS / URP 17.7.0 / Input System 6.7.0）。
 `FLORA-VRChat` は別の 2022.3 用プロジェクトです。Unity 6 側はローカル体験用であり、VRChat SDK・AudioLink・Udon・同期・ヘッドセット動作は前提にしていません。Unity 6 で VRChat 版を開かないでください。
 
 ## 音源ファイルを選ぶ（Unity Editor）

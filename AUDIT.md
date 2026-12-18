@@ -4,7 +4,45 @@
 
 **Use the textured exhibition as the portfolio scene.** Assets/Flora/Graphite/README.md:3–8 identifies the curated version and Library/LastSceneManagerSetup.txt:2–4 confirms it was last active. Keep Flora_World and Flora_AudioTest as regression scenes. FLORA-VRChat is a separate 2022 project outside the root import path. Its untracked capture work was left alone.
 
-## Editor and rendering
+## Phase 1 update · 2026-12-18
+
+Open the root with **Unity 6000.7.1f1 LTS (d6f3d73be958)**. Unity’s [release registry](https://services.api.unity.com/unity/editor/release/v1/releases?version=6000.7.1f1&limit=1) identifies this forward LTS release. The [previous editor](https://services.api.unity.com/unity/editor/release/v1/releases?version=6000.6.7f1&limit=1) was on the Supported stream. The original findings below describe commit 60a0a78 unless marked Phase 1.
+
+The editor generated ProjectVersion.txt during migration of an isolated copy. URP 17.7.0, Input System 6.7.0 and uGUI 2.7.0 match its built-in packages. No new dependencies. Unity upgraded the URP settings, two profiles and 16 materials to material version 11, including reflection defaults on four graph materials. Kept the original IDE and collaboration versions. Excluded the generated PackageManager.policy and the Project Auditor rewrite that cleared existing thresholds. Unity may recreate those local changes on open.
+
+FloraSongPicker.cs:10–11 declares manual static cleanup to resolve UAL0010 and UAL0013. Clean already aborts and disposes the preview request, destroys its clip and unregisters callbacks. No obsolete API calls surfaced in the LTS compile. No project renderer features needed porting. The installed URP Runtime/Settings/RenderGraphSettings.cs:66 returns false for compatibility mode. SSAO AAOPass.cs:72 and GTAOPass.cs:503 implement RecordRenderGraph.
+
+### LTS batch verification
+
+An isolated editor-only verifier opened the exhibition, rendered the main camera into a 540×960 temporary texture, compiled material passes and checked each project shader with ShaderData.Pass.CompileVariant for StandaloneOSX Metal. All 48 default vertex/fragment stages passed, plus 32 selected linear fog or clustered additional light stages. The same 57 materials qualified and nine failed on both 6.6 and 6.7. See the material table below. No generated verifier files were added to Assets.
+
+Selected batch log lines follow. The final run had zero compiler diagnostics or shader warnings. A licensing access-token refresh failed, then entitlement resolution succeeded. Earlier forced-exit tests logged a Package Manager broken pipe. Normal batch shutdown succeeded. Initial import also logged unsupported Unity package shaders. No Play Mode, Frame Debugger, exhaustive keyword combinations, graphics backends beyond Metal, visual comparison, GC or frame-time verification.
+
+```text
+Unity Editor version:    6000.7.1f1 (d6f3d73be958)
+CHECK SRP True pipeline=PC_RPAsset (UnityEngine.Rendering.Universal.UniversalRenderPipelineAsset)
+CHECK Pipeline PC_RPAsset (UnityEngine.Rendering.Universal.UniversalRenderPipelineAsset) GPU Metal
+CHECK SHADER Assets/Flora/Graphite/Veil/Veil.shader stages=6 errors=0
+CHECK SHADER Assets/Flora/Graphite/Mainstage/Facade.shader stages=4 errors=0
+CHECK SHADER Assets/Flora/Shaders/Botanical/FloraGraphiteGlass.shader stages=4 errors=0
+CHECK SHADER Assets/Flora/Graphite/SeedChoir/SilverSeed.shader stages=4 errors=0
+CHECK SHADER Assets/Flora/Shaders/Environment/FloraEnvironment.shader stages=4 errors=0
+CHECK SHADER Assets/Flora/Graphite/MoonSilk.shader stages=4 errors=0
+CHECK SHADER Assets/Flora/Shaders/Botanical/FloraBotanical.shader stages=4 errors=0
+CHECK SHADER Assets/Flora/Graphite/Noir/Lamina.shader stages=4 errors=0
+CHECK SHADER Assets/Flora/Graphite/Mainstage/Canopy.shader stages=2 errors=0
+CHECK SHADER Assets/Flora/Graphite/Ash/Ash.shader stages=6 errors=0
+CHECK SHADER Assets/Flora/Graphite/Noir/Obsidian.shader stages=4 errors=0
+CHECK SHADER Assets/Flora/Graphite/GraphiteRelief.shader stages=6 errors=0
+CHECK SHADER Assets/Flora/Graphite/Noir/Palladium.shadergraph stages=20 errors=0
+CHECK SHADER Assets/Flora/Graphite/Vault/Vault.shader stages=6 errors=0
+CHECK SHADER Assets/Flora/Graphite/SilverFans/SilverFans.shader stages=2 errors=0
+CHECK TOTAL shaders=15 stages=80 materials=66 errors=0 warnings=0
+Exiting batchmode successfully now!
+[ExitDontLaunchBugReporter] Exiting without the bug reporter. Application will exit with return code 0
+```
+
+## Phase 0 editor and rendering
 
 - ProjectSettings/ProjectVersion.txt:1–2 pins **6000.6.7f1 (b22767f04f04)**. It is installed locally. Packages/manifest.json:8 and packages-lock.json resolve **URP 17.6.0**. The version string alone does not establish LTS status. Official release lookup failed, so verify the support stream before selecting a migration editor. No manual version edits or downgrade.
 - ProjectSettings/GraphicsSettings.asset:40 has no fallback pipeline. QualitySettings.asset:7,51,105,136 selects PC for Standalone. Assets/Settings/PC_RPAsset.asset:19–29,72 uses PC_Renderer, HDR, opaque texture, scale 1, MSAA 1 and SRP Batcher. Mobile_RPAsset.asset at the same lines uses Mobile_Renderer, HDR, no opaque texture, scale 0.8, MSAA 1 and batching. Exhibition camera inherits renderer and opaque texture settings (scene:6920–29).
@@ -51,7 +89,7 @@ The saved FLORA-Checks/Glass-Bevel-Live.png shows a 1600×1000 view. Fine silver
 4. Phase 4 is optional. Existing textures and geometry appear sufficient. Document any justified licensed candidates in ASSETS.md before manual import. No downloads.
 5. Phase 5 validates 1080×1920 at 60 fps, audio sync and seam. Measure CPU/GPU against 16.67 ms and audio GC against 0 B/frame. Commit each approved phase separately.
 
-## Verification boundary
+## Phase 0 verification boundary
 
 Reviewed source, serialized references, installed package code, historical log and saved still. No active editor lock. No editor launch, import, script evaluation, Play Mode, fresh compile, shader variant test, Frame Debugger, Profiler or export during read-only review. No clean-console, per-draw batching, GC or frame-time claim. Workflow references consulted include unity-cli.md, unity-pipeline.md and validate-urp-render-graph-renderer-feature.md.
 
@@ -82,78 +120,78 @@ Paths relative to Assets/Flora. No compute shaders, VFX Graphs or Shader Graph s
 
 ## Material review
 
-All entries are **runtime unverified**. Layout is a static assessment only. Target means listed in the scene manager’s targets, subject to the sharedMaterial and hierarchy check. Other property blocks can still affect draws. Paths relative to Assets/Flora.
+Phase 1 updated the SRP column from Unity 6000.7.1f1 on Metal, subshader 0, after rendering the exhibition camera. Layout remains the Phase 0 source assessment. Code 0 means compatible and code 10 means material properties outside UnityPerMaterial. This measures shader eligibility, not actual draw batching. Target means listed in the scene manager’s targets, subject to the sharedMaterial and hierarchy check. Other property blocks can still affect draws. Paths relative to Assets/Flora.
 
-|Material|Shader|Layout|Target|Referenced in scene|
-|---|---|---|---|---|
-|Generated/Exhibition_20261214_114343/Base 00 06 - Graphite ground.mat|FloraEnvironment.shader|buffer present|—|—|
-|Generated/Exhibition_20261214_114343/Base 01 06B - Still ground.mat|FloraEnvironment.shader|buffer present|—|—|
-|Generated/Exhibition_20261214_114343/Base 02 Stone.mat|Unlit.shader|URP package|—|yes|
-|Generated/Exhibition_20261214_114343/Base 03 Inlay.mat|Unlit.shader|URP package|—|yes|
-|Generated/Exhibition_20261214_114343/Base 04 04 - Approach.mat|FloraBotanical.shader|buffer present|yes|yes|
-|Generated/Exhibition_20261214_114343/Base 05 05 - Wavefronts.mat|FloraEnvironment.shader|buffer present|yes|yes|
-|Generated/Exhibition_20261214_114343/Base 06 01 - Silver petals.mat|FloraBotanical.shader|buffer present|yes|yes|
-|Generated/Exhibition_20261214_114343/Base 07 02 - Ash petals.mat|FloraBotanical.shader|buffer present|yes|yes|
-|Generated/Exhibition_20261214_114343/Base 08 07 - Spores.mat|FloraEnvironment.shader|buffer present|yes|yes|
-|Generated/Exhibition_20261214_114343/Base 09 03 - Porcelain core.mat|FloraBotanical.shader|buffer present|yes|yes|
-|Generated/Exhibition_20261214_114343/Crystal 0.mat|FloraGraphiteGlass.shader|buffer present|—|—|
-|Generated/Exhibition_20261214_114343/Crystal 1.mat|FloraGraphiteGlass.shader|buffer present|—|—|
-|Generated/Exhibition_20261214_114343/Crystal 2.mat|FloraGraphiteGlass.shader|buffer present|—|—|
-|Generated/Exhibition_20261214_114343/Gallery edges.mat|Unlit.shader|URP package|—|—|
-|Generated/Exhibition_20261214_114343/Kick.mat|Unlit.shader|URP package|—|yes|
-|Generated/Exhibition_20261214_114343/Obsidian.mat|Unlit.shader|URP package|—|—|
-|Generated/Exhibition_20261214_114343/Palladium.mat|Unlit.shader|URP package|—|—|
-|Generated/Exhibition_20261214_114343/Velvet.mat|Unlit.shader|URP package|—|—|
-|Generated/World_20261214_111237/01 - Silver petals.mat|FloraBotanical.shader|buffer present|—|—|
-|Generated/World_20261214_111237/02 - Ash petals.mat|FloraBotanical.shader|buffer present|—|—|
-|Generated/World_20261214_111237/03 - Porcelain core.mat|FloraBotanical.shader|buffer present|—|—|
-|Generated/World_20261214_111237/04 - Approach.mat|FloraBotanical.shader|buffer present|—|—|
-|Generated/World_20261214_111237/05 - Wavefronts.mat|FloraEnvironment.shader|buffer present|—|—|
-|Generated/World_20261214_111237/06 - Graphite ground.mat|FloraEnvironment.shader|buffer present|—|—|
-|Generated/World_20261214_111237/06B - Still ground.mat|FloraEnvironment.shader|buffer present|—|—|
-|Generated/World_20261214_111237/07 - Spores.mat|FloraEnvironment.shader|buffer present|—|—|
-|Generated/World_20261214_111237/Inlay.mat|Unlit.shader|URP package|—|—|
-|Generated/World_20261214_111237/Stone.mat|Unlit.shader|URP package|—|—|
-|Generated/World_20261214_111239/01 - Silver petals.mat|FloraBotanical.shader|buffer present|—|—|
-|Generated/World_20261214_111239/02 - Ash petals.mat|FloraBotanical.shader|buffer present|—|—|
-|Generated/World_20261214_111239/03 - Porcelain core.mat|FloraBotanical.shader|buffer present|—|—|
-|Generated/World_20261214_111239/04 - Approach.mat|FloraBotanical.shader|buffer present|—|—|
-|Generated/World_20261214_111239/05 - Wavefronts.mat|FloraEnvironment.shader|buffer present|—|—|
-|Generated/World_20261214_111239/06 - Graphite ground.mat|FloraEnvironment.shader|buffer present|—|—|
-|Generated/World_20261214_111239/06B - Still ground.mat|FloraEnvironment.shader|buffer present|—|—|
-|Generated/World_20261214_111239/07 - Spores.mat|FloraEnvironment.shader|buffer present|—|—|
-|Generated/World_20261214_111239/Inlay.mat|Unlit.shader|URP package|—|—|
-|Generated/World_20261214_111239/Stone.mat|Unlit.shader|URP package|—|—|
-|Graphite/01 Honed graphite.mat|GraphiteRelief.shader|loose scalars|yes|yes|
-|Graphite/02 Silent slate.mat|GraphiteRelief.shader|loose scalars|yes|yes|
-|Graphite/03 Burnished reveal.mat|GraphiteRelief.shader|loose scalars|yes|yes|
-|Graphite/04 Cast piers.mat|GraphiteRelief.shader|loose scalars|yes|yes|
-|Graphite/05 Velvet stone.mat|GraphiteRelief.shader|loose scalars|yes|yes|
-|Graphite/06 Carbon plinth.mat|GraphiteRelief.shader|loose scalars|yes|yes|
-|Graphite/07 Silver reveals.mat|Unlit.shader|URP package|—|yes|
-|Graphite/Ash/ASH.mat|Ash.shader|buffer present|—|yes|
-|Graphite/Mainstage/Canopy.mat|Canopy.shader|buffer present|—|yes|
-|Graphite/Mainstage/Lacquer.mat|Facade.shader|buffer present|—|yes|
-|Graphite/Nocturne/01 Ink silk.mat|MoonSilk.shader|buffer present|yes|yes|
-|Graphite/Nocturne/02 Pearl silk.mat|MoonSilk.shader|buffer present|yes|yes|
-|Graphite/Nocturne/03 Porcelain.mat|MoonSilk.shader|buffer present|yes|yes|
-|Graphite/Nocturne/04 Night garden.mat|MoonSilk.shader|buffer present|yes|yes|
-|Graphite/Nocturne/05 Still garden.mat|MoonSilk.shader|buffer present|yes|yes|
-|Graphite/Nocturne/06 Silver filaments.mat|FloraEnvironment.shader|buffer present|yes|yes|
-|Graphite/Noir/01 Obsidian.mat|Obsidian.shader|loose scalars|yes|yes|
-|Graphite/Noir/02 Glacier.mat|Lamina.shader|loose scalars|yes|yes|
-|Graphite/Noir/03 Opal.mat|Lamina.shader|loose scalars|yes|yes|
-|Graphite/Noir/Anthracite flute.mat|Palladium.shadergraph|generated|—|yes|
-|Graphite/Noir/Brushed shoulder.mat|Palladium.shadergraph|generated|—|yes|
-|Graphite/Noir/Halo.mat|Palladium.shadergraph|generated|—|yes|
-|Graphite/Noir/Outer arc.mat|Palladium.shadergraph|generated|—|yes|
-|Graphite/SeedChoir/Seed finish.mat|SilverSeed.shader|buffer present|—|yes|
-|Graphite/SilverFans/Silver fans.mat|SilverFans.shader|buffer present|—|yes|
-|Graphite/Vault/Cast graphite.mat|Vault.shader|buffer present|yes|yes|
-|Graphite/Veil/Palladium.mat|Veil.shader|buffer present|—|yes|
-|Graphite/Veil/Vitreous.mat|Veil.shader|buffer present|—|yes|
+|Material|Shader|Layout|Target|Referenced in scene|SRP (6.7)|
+|---|---|---|---|---|---|
+|Generated/Exhibition_20261214_114343/Base 00 06 - Graphite ground.mat|FloraEnvironment.shader|buffer present|—|—|Compatible (0)|
+|Generated/Exhibition_20261214_114343/Base 01 06B - Still ground.mat|FloraEnvironment.shader|buffer present|—|—|Compatible (0)|
+|Generated/Exhibition_20261214_114343/Base 02 Stone.mat|Unlit.shader|URP package|—|yes|Compatible (0)|
+|Generated/Exhibition_20261214_114343/Base 03 Inlay.mat|Unlit.shader|URP package|—|yes|Compatible (0)|
+|Generated/Exhibition_20261214_114343/Base 04 04 - Approach.mat|FloraBotanical.shader|buffer present|yes|yes|Compatible (0)|
+|Generated/Exhibition_20261214_114343/Base 05 05 - Wavefronts.mat|FloraEnvironment.shader|buffer present|yes|yes|Compatible (0)|
+|Generated/Exhibition_20261214_114343/Base 06 01 - Silver petals.mat|FloraBotanical.shader|buffer present|yes|yes|Compatible (0)|
+|Generated/Exhibition_20261214_114343/Base 07 02 - Ash petals.mat|FloraBotanical.shader|buffer present|yes|yes|Compatible (0)|
+|Generated/Exhibition_20261214_114343/Base 08 07 - Spores.mat|FloraEnvironment.shader|buffer present|yes|yes|Compatible (0)|
+|Generated/Exhibition_20261214_114343/Base 09 03 - Porcelain core.mat|FloraBotanical.shader|buffer present|yes|yes|Compatible (0)|
+|Generated/Exhibition_20261214_114343/Crystal 0.mat|FloraGraphiteGlass.shader|buffer present|—|—|Compatible (0)|
+|Generated/Exhibition_20261214_114343/Crystal 1.mat|FloraGraphiteGlass.shader|buffer present|—|—|Compatible (0)|
+|Generated/Exhibition_20261214_114343/Crystal 2.mat|FloraGraphiteGlass.shader|buffer present|—|—|Compatible (0)|
+|Generated/Exhibition_20261214_114343/Gallery edges.mat|Unlit.shader|URP package|—|—|Compatible (0)|
+|Generated/Exhibition_20261214_114343/Kick.mat|Unlit.shader|URP package|—|yes|Compatible (0)|
+|Generated/Exhibition_20261214_114343/Obsidian.mat|Unlit.shader|URP package|—|—|Compatible (0)|
+|Generated/Exhibition_20261214_114343/Palladium.mat|Unlit.shader|URP package|—|—|Compatible (0)|
+|Generated/Exhibition_20261214_114343/Velvet.mat|Unlit.shader|URP package|—|—|Compatible (0)|
+|Generated/World_20261214_111237/01 - Silver petals.mat|FloraBotanical.shader|buffer present|—|—|Compatible (0)|
+|Generated/World_20261214_111237/02 - Ash petals.mat|FloraBotanical.shader|buffer present|—|—|Compatible (0)|
+|Generated/World_20261214_111237/03 - Porcelain core.mat|FloraBotanical.shader|buffer present|—|—|Compatible (0)|
+|Generated/World_20261214_111237/04 - Approach.mat|FloraBotanical.shader|buffer present|—|—|Compatible (0)|
+|Generated/World_20261214_111237/05 - Wavefronts.mat|FloraEnvironment.shader|buffer present|—|—|Compatible (0)|
+|Generated/World_20261214_111237/06 - Graphite ground.mat|FloraEnvironment.shader|buffer present|—|—|Compatible (0)|
+|Generated/World_20261214_111237/06B - Still ground.mat|FloraEnvironment.shader|buffer present|—|—|Compatible (0)|
+|Generated/World_20261214_111237/07 - Spores.mat|FloraEnvironment.shader|buffer present|—|—|Compatible (0)|
+|Generated/World_20261214_111237/Inlay.mat|Unlit.shader|URP package|—|—|Compatible (0)|
+|Generated/World_20261214_111237/Stone.mat|Unlit.shader|URP package|—|—|Compatible (0)|
+|Generated/World_20261214_111239/01 - Silver petals.mat|FloraBotanical.shader|buffer present|—|—|Compatible (0)|
+|Generated/World_20261214_111239/02 - Ash petals.mat|FloraBotanical.shader|buffer present|—|—|Compatible (0)|
+|Generated/World_20261214_111239/03 - Porcelain core.mat|FloraBotanical.shader|buffer present|—|—|Compatible (0)|
+|Generated/World_20261214_111239/04 - Approach.mat|FloraBotanical.shader|buffer present|—|—|Compatible (0)|
+|Generated/World_20261214_111239/05 - Wavefronts.mat|FloraEnvironment.shader|buffer present|—|—|Compatible (0)|
+|Generated/World_20261214_111239/06 - Graphite ground.mat|FloraEnvironment.shader|buffer present|—|—|Compatible (0)|
+|Generated/World_20261214_111239/06B - Still ground.mat|FloraEnvironment.shader|buffer present|—|—|Compatible (0)|
+|Generated/World_20261214_111239/07 - Spores.mat|FloraEnvironment.shader|buffer present|—|—|Compatible (0)|
+|Generated/World_20261214_111239/Inlay.mat|Unlit.shader|URP package|—|—|Compatible (0)|
+|Generated/World_20261214_111239/Stone.mat|Unlit.shader|URP package|—|—|Compatible (0)|
+|Graphite/01 Honed graphite.mat|GraphiteRelief.shader|loose scalars|yes|yes|Incompatible (10)|
+|Graphite/02 Silent slate.mat|GraphiteRelief.shader|loose scalars|yes|yes|Incompatible (10)|
+|Graphite/03 Burnished reveal.mat|GraphiteRelief.shader|loose scalars|yes|yes|Incompatible (10)|
+|Graphite/04 Cast piers.mat|GraphiteRelief.shader|loose scalars|yes|yes|Incompatible (10)|
+|Graphite/05 Velvet stone.mat|GraphiteRelief.shader|loose scalars|yes|yes|Incompatible (10)|
+|Graphite/06 Carbon plinth.mat|GraphiteRelief.shader|loose scalars|yes|yes|Incompatible (10)|
+|Graphite/07 Silver reveals.mat|Unlit.shader|URP package|—|yes|Compatible (0)|
+|Graphite/Ash/ASH.mat|Ash.shader|buffer present|—|yes|Compatible (0)|
+|Graphite/Mainstage/Canopy.mat|Canopy.shader|buffer present|—|yes|Compatible (0)|
+|Graphite/Mainstage/Lacquer.mat|Facade.shader|buffer present|—|yes|Compatible (0)|
+|Graphite/Nocturne/01 Ink silk.mat|MoonSilk.shader|buffer present|yes|yes|Compatible (0)|
+|Graphite/Nocturne/02 Pearl silk.mat|MoonSilk.shader|buffer present|yes|yes|Compatible (0)|
+|Graphite/Nocturne/03 Porcelain.mat|MoonSilk.shader|buffer present|yes|yes|Compatible (0)|
+|Graphite/Nocturne/04 Night garden.mat|MoonSilk.shader|buffer present|yes|yes|Compatible (0)|
+|Graphite/Nocturne/05 Still garden.mat|MoonSilk.shader|buffer present|yes|yes|Compatible (0)|
+|Graphite/Nocturne/06 Silver filaments.mat|FloraEnvironment.shader|buffer present|yes|yes|Compatible (0)|
+|Graphite/Noir/01 Obsidian.mat|Obsidian.shader|loose scalars|yes|yes|Incompatible (10)|
+|Graphite/Noir/02 Glacier.mat|Lamina.shader|loose scalars|yes|yes|Incompatible (10)|
+|Graphite/Noir/03 Opal.mat|Lamina.shader|loose scalars|yes|yes|Incompatible (10)|
+|Graphite/Noir/Anthracite flute.mat|Palladium.shadergraph|generated|—|yes|Compatible (0)|
+|Graphite/Noir/Brushed shoulder.mat|Palladium.shadergraph|generated|—|yes|Compatible (0)|
+|Graphite/Noir/Halo.mat|Palladium.shadergraph|generated|—|yes|Compatible (0)|
+|Graphite/Noir/Outer arc.mat|Palladium.shadergraph|generated|—|yes|Compatible (0)|
+|Graphite/SeedChoir/Seed finish.mat|SilverSeed.shader|buffer present|—|yes|Compatible (0)|
+|Graphite/SilverFans/Silver fans.mat|SilverFans.shader|buffer present|—|yes|Compatible (0)|
+|Graphite/Vault/Cast graphite.mat|Vault.shader|buffer present|yes|yes|Compatible (0)|
+|Graphite/Veil/Palladium.mat|Veil.shader|buffer present|—|yes|Compatible (0)|
+|Graphite/Veil/Vitreous.mat|Veil.shader|buffer present|—|yes|Compatible (0)|
 
-## Resolved package inventory
+## Phase 1 resolved package inventory
 
 Packages/manifest.json and Packages/packages-lock.json contain 43 direct and 15 indirect dependencies including built-in modules.
 
@@ -161,12 +199,12 @@ Packages/manifest.json and Packages/packages-lock.json contain 43 direct and 15 
 |---|---|---|
 |com.unity.burst|2.0.0|builtin, indirect|
 |com.unity.collab-proxy|2.13.6|registry, direct|
-|com.unity.collections|6.6.0|builtin, indirect|
-|com.unity.ext.nunit|2.1.0|builtin, indirect|
+|com.unity.collections|6.7.0|builtin, indirect|
+|com.unity.ext.nunit|2.1.1|builtin, indirect|
 |com.unity.graph-authoring|1.0.0|builtin, indirect|
 |com.unity.ide.rider|3.1.0|registry, direct|
 |com.unity.ide.visualstudio|2.0.28|registry, direct|
-|com.unity.inputsystem|1.20.1|registry, direct|
+|com.unity.inputsystem|6.7.0|builtin, direct|
 |com.unity.modules.accessibility|1.0.0|builtin, direct|
 |com.unity.modules.adaptiveperformance|1.0.0|builtin, direct|
 |com.unity.modules.ai|1.0.0|builtin, direct|
@@ -208,12 +246,12 @@ Packages/manifest.json and Packages/packages-lock.json contain 43 direct and 15 
 |com.unity.nuget.mono-cecil|1.11.6|registry, indirect|
 |com.unity.nuget.newtonsoft-json|3.2.2|registry, indirect|
 |com.unity.pipeline|1.1.0|registry, direct|
-|com.unity.profiling.core|1.0.3|registry, indirect|
-|com.unity.render-pipelines.core|17.6.0|builtin, indirect|
-|com.unity.render-pipelines.universal|17.6.0|builtin, direct|
-|com.unity.render-pipelines.universal-config|17.6.0|builtin, indirect|
+|com.unity.profiling.core|1.0.3|builtin, indirect|
+|com.unity.render-pipelines.core|17.7.0|builtin, indirect|
+|com.unity.render-pipelines.universal|17.7.0|builtin, direct|
+|com.unity.render-pipelines.universal-config|17.7.0|builtin, indirect|
 |com.unity.searcher|4.9.5|registry, indirect|
-|com.unity.shadergraph|17.6.0|builtin, indirect|
-|com.unity.test-framework|1.8.0|builtin, indirect|
-|com.unity.test-framework.performance|6.6.0|builtin, indirect|
-|com.unity.ugui|2.6.0|builtin, direct|
+|com.unity.shadergraph|17.7.0|builtin, indirect|
+|com.unity.test-framework|1.9.0|builtin, indirect|
+|com.unity.test-framework.performance|6.7.0|builtin, indirect|
+|com.unity.ugui|2.7.0|builtin, direct|
