@@ -38,8 +38,24 @@ public sealed class FloraAudioManager : MonoBehaviour
     public void ToggleShockwaves() { shockwaves = !shockwaves; RefreshLocal(); }
     public FloraChannelProfile profile;
     [HideInInspector] public float[] levels=new float[12];
-    readonly float[] spectrum=new float[2048], samples=new float[512], history=new float[12], hold=new float[12],
-        refractory=new float[12], smooth=new float[12];
+    public enum InputMode { Clip, Microphone }
+    [Header("03  /  Analysis")]
+    public AudioAnalysisPreset preset;
+    public InputMode input;
+    [Tooltip("Empty selects the default device. Input is never played through speakers.")]
+    public string microphoneDevice;
+    readonly AudioAnalyzer analyzer=new AudioAnalyzer();
+    AudioAnalysisPreset fallback;
+    AudioClip recording;
+    AsyncOperation permission;
+    string device;
+    float[] interleaved;
+    int cursor;
+    float lastAdvance;
+    bool microphone, ready, cleared, micPaused;
+    public bool IsLive => isActiveAndEnabled && !AudioListener.pause &&
+        (microphone ? ready && !micPaused : source && source.isPlaying);
+    public AudioClip ActiveClip => microphone ? recording : source.clip;
     readonly Color[] pixels=new Color[12];
     Texture2D bus;
     MaterialPropertyBlock block;
@@ -61,14 +77,82 @@ public sealed class FloraAudioManager : MonoBehaviour
             if(item.sharedMaterial && System.Array.IndexOf(targets,item.sharedMaterial)>=0)renderers.Add(item);
         surfaces=renderers.ToArray();
         RefreshLocal();
-        Seek(0,1,playOnStart);
+        fallback=ScriptableObject.CreateInstance<AudioAnalysisPreset>();
+        if(input==InputMode.Microphone)BeginMicrophone();
+        else Seek(0,1,playOnStart);
     }
-    void OnDestroy(){if(bus)Destroy(bus);}
+    void OnDestroy(){if(bus)Destroy(bus);if(fallback)Destroy(fallback);}
     void OnValidate(){dirty=true;}
-    void OnDisable(){if(source && playing)source.Pause();}
-    void OnEnable(){if(source && playing)source.UnPause();}
+    void OnDisable()
+    {
+        if(!bus)return;
+        if(microphone)StopMicrophone();
+        else if(source && playing)source.Pause();
+        ClearSignals();
+    }
+    void OnEnable()
+    {
+        if(bus && input==InputMode.Clip && source && playing)source.UnPause();
+    }
+    void BeginMicrophone()
+    {
+        source.Stop();
+        playing=false;
+        microphone=true;
+        device=microphoneDevice;
+        ClearSignals();
+        if(!Application.HasUserAuthorization(UserAuthorization.Microphone))
+            permission=Application.RequestUserAuthorization(UserAuthorization.Microphone);
+    }
+    void StopMicrophone()
+    {
+        if(recording)
+        {
+            Microphone.End(device);
+            Destroy(recording);
+            recording=null;
+        }
+        permission=null;
+        ready=microphone=false;
+        cursor=0;
+    }
+    void InputFailed()
+    {
+        Debug.LogWarning("FLORA microphone unavailable. Check permission and device. Clip playback stopped.",this);
+        Seek(track,1,false);
+    }
+    void ReadMicrophone()
+    {
+        if(micPaused)return;
+        if(permission!=null && !permission.isDone)return;
+        permission=null;
+        if(!recording)
+        {
+            if(!Application.HasUserAuthorization(UserAuthorization.Microphone) ||
+                Microphone.devices.Length==0 ||
+                (!string.IsNullOrEmpty(device) && System.Array.IndexOf(Microphone.devices,device)<0))
+            { InputFailed(); return; }
+            recording=Microphone.Start(device,true,2,AudioSettings.outputSampleRate);
+            if(!recording){InputFailed();return;}
+            interleaved=new float[AudioAnalyzer.Size*recording.channels];
+            lastAdvance=Time.realtimeSinceStartup;
+        }
+        int position=Microphone.GetPosition(device);
+        if(position<0 || Time.realtimeSinceStartup-lastAdvance>2f)
+        { InputFailed(); return; }
+        if(position!=cursor){cursor=position;lastAdvance=Time.realtimeSinceStartup;}
+        if(!ready && position<AudioAnalyzer.Size)return;
+        int offset=(position+recording.samples-AudioAnalyzer.Size)%recording.samples;
+        if(!recording.GetData(interleaved,offset)){InputFailed();return;}
+        for(int i=0;i<AudioAnalyzer.Size;i++)analyzer.samples[i]=interleaved[i*recording.channels];
+        ready=true;
+    }
     void Seek(int candidate,int step,bool start)
     {
+        input=InputMode.Clip;
+        micPaused=false;
+        if(microphone)StopMicrophone();
+        ClearSignals();
         source.Stop(); playing=paused=false;
         for(int i=0;i<Count;i++)
         {
@@ -82,13 +166,19 @@ public sealed class FloraAudioManager : MonoBehaviour
     }
     public void PlaySelected(AudioClip song)
     {
-        if(!source || !song)return;
+        if(!source)return;
         clip=song;
-        Seek(0,1,true);
+        Seek(0,1,song!=null);
     }
     public void PlayPause()
     {
-        if(source.isPlaying){source.Pause();paused=true;playing=false;}
+        if(input==InputMode.Microphone)
+        {
+            micPaused=!micPaused;
+            if(micPaused){StopMicrophone();ClearSignals();}
+            return;
+        }
+        if(source.isPlaying){source.Pause();ClearSignals();paused=true;playing=false;}
         else if(paused){source.UnPause();playing=true;paused=false;}
         else Seek(track,1,true);
     }
@@ -97,6 +187,15 @@ public sealed class FloraAudioManager : MonoBehaviour
     void Update()
     {
         if(dirty) RefreshLocal();
+        if(input==InputMode.Microphone)
+        {
+            if(microphone && device!=microphoneDevice)StopMicrophone();
+            if(!microphone && !micPaused)BeginMicrophone();
+            if(microphone)ReadMicrophone();
+            Analyse();
+            return;
+        }
+        if(microphone || micPaused)Seek(track,1,true);
         if(track>=Count || source.clip!=At(track))Seek(0,1,playing);
         if(playing && !source.isPlaying && !AudioListener.pause && !loop)
         {
@@ -107,56 +206,29 @@ public sealed class FloraAudioManager : MonoBehaviour
         }
         Analyse();
     }
-    static float Follow(float previous,float value,float dt,float tau) =>
-        Mathf.Lerp(previous,value,1-Mathf.Exp(-dt/Mathf.Max(.0001f,tau)));
+    void ClearSignals()
+    {
+        analyzer.Reset(levels);
+        Publish();
+        cleared=true;
+    }
     void Analyse()
     {
-        float dt=Mathf.Clamp(Time.unscaledDeltaTime,.0001f,.1f);
-        bool live=source.isPlaying;
-        float rms=0;
-        if(live)
+        if(!IsLive)
         {
-            source.GetSpectrumData(spectrum,0,FFTWindow.BlackmanHarris);
-            source.GetOutputData(samples,0);
-            for(int i=0;i<samples.Length;i++)rms+=samples[i]*samples[i];
-            rms=Mathf.Sqrt(rms/samples.Length);
+            if(!cleared)ClearSignals();
+            return;
         }
-        float bins=2f*spectrum.Length/Mathf.Max(1,AudioSettings.outputSampleRate);
-        for(int i=0;i<12;i++)
-        {
-            var c=profile.channels[i];
-            float raw=rms;
-            if(i<10)
-            {
-                int first=Mathf.Clamp(Mathf.RoundToInt(c.fromHz*bins),1,spectrum.Length-1);
-                int end=Mathf.Clamp(Mathf.CeilToInt(c.toHz*bins),first+1,spectrum.Length);
-                float energy=0;
-                if(live)for(int j=first;j<end;j++)energy+=spectrum[j]*spectrum[j];
-                raw=Mathf.Sqrt(energy)*3f;
-            }
-            raw*=c.gain*c.sensitivity*sensitivity;
-            if(i>=7 && i!=10)
-            {
-                // Positive short-term spectral energy flux over a moving noise floor.
-                float transient=Mathf.Max(0,raw-history[i]*1.18f);
-                history[i]=Follow(history[i],raw,dt,.145f);
-                refractory[i]-=dt;
-                hold[i]*=Mathf.Exp(-dt/Mathf.Max(.001f,c.decaySeconds));
-                if(transient>c.threshold && refractory[i]<=0)
-                {
-                    hold[i]=Mathf.Clamp01((transient-c.threshold)*3f);
-                    refractory[i]=c.cooldownSeconds;
-                }
-                raw=hold[i];
-            }
-            else raw=Mathf.Max(0,raw-c.threshold);
-            float target=Mathf.Pow(Mathf.Clamp01(raw),c.responseExponent);
-            if(c.invert)target=1-target;
-            target=Mathf.Clamp01(Mathf.Lerp(c.minimum,Mathf.Max(c.minimum,c.maximum),target)*c.responseIntensity);
-            smooth[i]=Follow(smooth[i],target,dt,target>smooth[i]?c.attackSeconds:c.releaseSeconds);
-            levels[i]=c.enabled?Follow(levels[i],smooth[i],dt,c.smoothingSeconds):0;
-            pixels[i]=new Color(levels[i],0,0,1);
-        }
+        cleared=false;
+        if(!microphone)source.GetOutputData(analyzer.samples,0);
+        analyzer.Process(microphone?recording.frequency:AudioSettings.outputSampleRate,
+            Mathf.Clamp(Time.unscaledDeltaTime,.0001f,.1f),preset?preset:fallback,profile,sensitivity,levels);
+        Publish();
+    }
+    void Publish()
+    {
+        analyzer.Publish();
+        for(int i=0;i<12;i++)pixels[i]=new Color(levels[i],0,0,1);
         bus.SetPixels(pixels);bus.Apply(false,false);
     }
     static void Show(GameObject[] items,bool enabled)

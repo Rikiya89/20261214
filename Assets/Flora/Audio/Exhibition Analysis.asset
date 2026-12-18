@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6fc2fee92ccca4124b5a1a91393fa950, type: 3}
+  m_Name: Exhibition Analysis
+  m_EditorClassIdentifier: Assembly-CSharp::AudioAnalysisPreset
+  silenceFloor: 0.001
+  peakFloor: 0.06
+  peakRelease: 3
+  attack: 0.025
+  release: 0.18
+  historySeconds: 0.5
+  deviations: 1.5
+  fluxFloor: 0.015
+  cooldown: 0.16
+  decay: 0.14

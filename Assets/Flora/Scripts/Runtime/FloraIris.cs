@@ -65,10 +65,10 @@ namespace Flora
         void Conduct(float dt, bool still, float kick, float level)
         {
             var m=manager;
-            bool running=m && m.source && m.source.isPlaying && !AudioListener.pause;
-            if(!running || track!=m.source.clip)
+            bool running=m && m.source && m.IsLive;
+            if(!running || track!=m.ActiveClip)
             {
-                track=running ? m.source.clip : null;
+                track=running ? m.ActiveClip : null;
                 timeSinceBeat=4; beat=.49f; wallAge=5; pending=singer=-1;
             }
             energy=Ease(energy,running ? level : 0,dt,1.08f,.78f);

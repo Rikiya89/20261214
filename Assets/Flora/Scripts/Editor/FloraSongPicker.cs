@@ -91,14 +91,13 @@ public sealed class FloraSongPicker : Editor
         if(!m || !m.source || EditorUtility.IsPersistent(m) || !m.gameObject.scene.isLoaded)return;
         if(EditorApplication.isPlaying)
         {
-            if(song)m.PlaySelected(song);
-            else {m.source.Stop();m.clip=null;m.source.clip=null;}
+            m.PlaySelected(song);
             status=song?"一時再生: "+song.name:"停止しました。";
         }
         else
         {
             Undo.RecordObjects(new UnityEngine.Object[]{m,m.source},"FLORA: Select Audio Clip");
-            m.clip=song;m.source.clip=song;
+            m.input=FloraAudioManager.InputMode.Clip;m.clip=song;m.source.clip=song;
             if(PrefabUtility.IsPartOfPrefabInstance(m))PrefabUtility.RecordPrefabInstancePropertyModifications(m);
             if(PrefabUtility.IsPartOfPrefabInstance(m.source))PrefabUtility.RecordPrefabInstancePropertyModifications(m.source);
             EditorSceneManager.MarkSceneDirty(m.gameObject.scene);

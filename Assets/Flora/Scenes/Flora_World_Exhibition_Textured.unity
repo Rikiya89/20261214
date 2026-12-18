@@ -7262,6 +7262,7 @@ MonoBehaviour:
   particleRoots:
   - {fileID: 2087257136}
   - {fileID: 1443531126}
+  preset: {fileID: 11400000, guid: 382ad0287640e4be4b0982de9af91c33, type: 2}
   profile: {fileID: 11400000, guid: 99c82b44e17f5429c8e380a85e69cf5c, type: 2}
   levels:
   - 0

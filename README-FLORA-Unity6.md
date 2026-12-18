@@ -39,6 +39,9 @@ Build Profiles やプロジェクト全体のレンダリング設定は自動�
 
 - 既存シーンでは **Audio Manager → Clip** に AudioClip をドロップし、そのシーンを保存します。追加の楽曲は **Playlist**。Loop が有効なら現在の曲を繰り返し、無効なら次の曲へ進みます。初期デモは本作のために生成した 16 秒の楽曲です。
 - **Tools → FLORA → Audio → Channel meters and settings** で両シーン共通の設定を開きます。再生中に12本のレベルメーターが表示されます。低域から高域へ7帯域と Kick、Snare、Hi-Hat、Volume、Beat。打音と拍はスペクトルや音量の立ち上がりによる推定で、楽器を分離する機能ではありません。
-- 解析は AudioSource の第1チャンネルを使用。FFT は 2048 ビン、音量は RMS です。音源ごとにまず Gain、Threshold を調整し、Attack / Release と Smoothing を調整します。打音には Cooldown と Decay もあります。チャンネル設定は共有アセットなので、再生中の編集も保存される場合があります。
+- 解析は第1チャンネルを使用。2,048 サンプルの Blackman–Harris 窓で FFT（1,024 ビン）を計算し、音量は直近 512 サンプルの RMS を使います。音源ごとにまず Gain、Threshold を調整し、Attack / Release と Smoothing を調整します。打音には Cooldown と Decay もあります。チャンネル設定は共有アセットなので、再生中の編集も保存される場合があります。
+- **マイク入力**は Audio Manager → Input で Microphone を選択し、OS の利用許可を与えます。Microphone Device は空欄で既定の機器、指定時は機器名を入力します。解析専用でスピーカーには出力しません。部屋の位置による聴感フィルターは楽曲再生時のみ聴こえます。マイクの一時停止で録音を終了し、再開で再取得します。取得失敗時は Clip に戻って停止します。選曲すると楽曲再生に戻ります。
+- **新しい解析設定**は3シーン共通の `Assets/Flora/Audio/Exhibition Analysis.asset` です。Preset を差し替えて無音閾値、ピーク追従、アタック、リリース、拍の検出感度と減衰を調整できます。既存の12チャンネルは引き続き Channel Profile を使います。
+- シェーダーのグローバル値は 0〜1 です。`_AudioLevel` は音量、`_AudioBands[2]` は 20 Hz〜20 kHz（上限はナイキスト周波数）の対数8帯域を低域から順に float4 × 2 に格納します。`_AudioBass`、`_AudioMid`、`_AudioHigh` は順に先頭3帯域、中間3帯域、末尾2帯域の最大値です。`_AudioBeat` は各ビンの強度の増加量を直近の平均と分散に照らして検出したアタックで、一定のテンポを保証しません。
 - **マテリアルの反応量**：生成フォルダの花や環境のマテリアルを選び、Inspector の **Zone response** で全体の反応量を調整します。**Audio / 4 additive routes** で各行を開くと、音域（Channel）と反応先（Destination）、乗数（Multiplier）、オフセット（Offset）、上下限（Minimum / Maximum）、有効・無効（Enabled）を最大4系統分変更できます。シーンの再生成は不要です。
 

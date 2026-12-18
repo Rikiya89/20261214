@@ -58,7 +58,7 @@ namespace Flora
             if(!m||m.levels==null||m.levels.Length<12)return;
             float dt=Mathf.Min(.08f,Time.deltaTime);
             bool playing=conductor.isActiveAndEnabled && m.isActiveAndEnabled && m.source &&
-                         m.source.isPlaying && !AudioListener.pause && m.reactionIntensity>.001f;
+                         m.IsLive && m.reactionIntensity>.001f;
             bool travel=playing && !m.reduceMotion && m.quality>0 && m.animationSpeed>.001f;
             var s=conductor.Section;
             float strength=s==FloraIris.Phrase.Peak ? 1 : s==FloraIris.Phrase.Build ? .32f :

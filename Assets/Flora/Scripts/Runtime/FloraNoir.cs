@@ -98,7 +98,7 @@ namespace Flora
             if(!started||!iris||!iris.manager||!eye)return;
             var m=iris.manager;
             bool low=m.quality==0;
-            bool active=m.isActiveAndEnabled&&iris.isActiveAndEnabled&&m.source&&m.source.isPlaying&&!AudioListener.pause&&
+            bool active=m.isActiveAndEnabled&&iris.isActiveAndEnabled&&m.source&&m.IsLive&&
                  !low&&!m.reduceMotion&&m.animationSpeed>0&&m.levels!=null&&m.levels.Length>=12;
             float dt=Mathf.Min(.08f,Time.deltaTime);
             float drive=active?m.reactionIntensity*harmony:0;

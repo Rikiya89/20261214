@@ -16,11 +16,27 @@
 - [x] Render the exhibition camera and compile all 15 project shaders on Metal. Record 80 stage checks and 66 SRP compatibility results in [AUDIT.md](AUDIT.md).
 - [x] Keep audio, scene authoring, shader polish and capture work outside Phase 1.
 
+## Phase 2 · audio foundation implemented
+
+- [x] Route clip and microphone samples through one AudioAnalyzer. Share Exhibition Analysis across all three root scenes. Keep the 12 profile routes and existing renderer bindings.
+- [x] Publish normalized level, eight bands, bass/mid/high and a spectral-flux beat. Clear signals on input change, pause and disable.
+- [x] Measure warmed main-thread allocations in Unity 6000.7.1f1 using an isolated project copy and temporary batch probes.
+
+### Verification · 2026-12-18
+
+All three scenes resolved the preset and 12-channel profile. At both 44.1 and 48 kHz, 32, 75, 175, 420, 1000, 2350, 5500 and 13000 Hz peaked in successive bands. An initial 75 Hz failure exposed missing Hz-to-bin conversion. All 48 cases passed after correction. Repeating a fixed window let the initial beat decay below 0.01. Silence reduced level below 0.0001. A 100 Hz tone drove legacy bass to 0.937. Each scene measured 0 B across 600 warmed Process + Publish calls using GC.GetAllocatedBytesForCurrentThread.
+
+Play Mode in AudioTest and the textured exhibition played First Light and produced nonzero level. Pause cleared level, resume and next/previous switched transport, and disable cleared level and legacy volume. Each scene measured 0 B across 120 extra direct manager Update calls during playback. The exhibition listener bypass measured 0 B across 600 direct calls. These probes exclude startup, input changes, actual audio-thread allocations and whole-frame costs. An editor SearchDatabase startup exception occurred on the AudioTest run and did not recur on the exhibition run.
+
+### Manual checks still open
+
+- [ ] Verify microphone permission, denial, device removal, pause and return to Clip on hardware. Confirm no monitoring or feedback. Compare visual response in both modes.
+- [ ] Listen while walking across the room with clip playback. Check active filtering and microphone allocations in the Profiler. No listening or visual comparison performed.
+
 ## Planned scope after approval
 
 |Phase|Acceptance criteria|Status|
 |---|---|---|
-|2|Single analyzer, preset, clip/mic, globals, legacy routes, GC measurement|Pending approval|
 |3|Shared HLSL, material checks, palette, optics, camera and performance|Pending approval|
 |4|ASSETS.md and licenses for any approved manual imports|Optional|
 |5|Portrait preset, 60 fps timing, verified export and loop assessment|Pending approval|
