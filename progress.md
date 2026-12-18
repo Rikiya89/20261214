@@ -33,10 +33,17 @@ Play Mode in AudioTest and the textured exhibition played First Light and produc
 - [ ] Verify microphone permission, denial, device removal, pause and return to Clip on hardware. Confirm no monitoring or feedback. Compare visual response in both modes.
 - [ ] Listen while walking across the room with clip playback. Check active filtering and microphone allocations in the Profiler. No listening or visual comparison performed.
 
-## Planned scope after approval
+## Phase status
 
 |Phase|Acceptance criteria|Status|
 |---|---|---|
 |3|Shared HLSL, material checks, palette, optics, camera and performance|Implemented|
 |4|[Asset inventory and license records](ASSETS.md) · 11 texture references, six matching file digests, no imports|Reviewed|
-|5|Portrait preset, 60 fps timing, verified export and loop assessment|Pending approval|
+|5|Portrait preset, 60 fps timing, verified export and loop assessment|Export verified, real-time budget unconfirmed|
+
+## Phase 5 · First Light portrait · 2026-12-18
+
+- Exported [FLORA-First-Light.mp4](Recordings/FLORA-First-Light.mp4) locally using Unity 6000.7.1f1 Metal in an isolated copy and [the encoder](Tools/encode-portrait.sh). Recordings is Git-ignored. See [reproduction instructions](README-FLORA-Unity6.md#first-light-の縦動画を書き出す).
+- H.264 1080×1920, 960 decoded frames at 60/1, AAC mono 48 kHz. Both streams start at zero and last 16 s. Sorted video packet timestamps matched n/60 within 0.34 microseconds. The analyzer centers its 2048-sample window at 800n. Decoded AAC and source PCM had 768000 samples each, zero-sample cross-correlation lag and correlation 0.99987. This tests mux alignment, not subjective beat response.
+- Inspected frames 0, 240, 480, 720 and 959. A 24-frame overlap blends into the preceding cycle at matching audio positions. At 180×320 grayscale, mean absolute change from last to first was 1.51/255, versus median 0.74 and p95 1.48 across adjacent pairs including wrap. No duplicate neighbors. The seam is measurable, not a claim of mathematically periodic motion. No listening test.
+- First run averaged 2.13 ms for Camera.Render and 15.18 ms for blocking readback plus copy, excluding file writes. A separate instrumented run with disk frame writes disabled recorded 0 B of managed allocation in the offline analysis and publish block over 960 frames. Editor CPU frame time averaged 19.14 ms (p95 26.67 ms) with readback and diagnostic logging. Only 30 of 960 GPU timings were positive (median 38.04 ms). Missing values were excluded. This does not establish a sustained 16.67 ms player budget. The encoded movie uses a fixed offline clock.

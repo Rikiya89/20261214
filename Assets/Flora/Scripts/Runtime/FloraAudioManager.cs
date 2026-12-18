@@ -53,8 +53,22 @@ public sealed class FloraAudioManager : MonoBehaviour
     int cursor;
     float lastAdvance;
     bool microphone, ready, cleared, micPaused;
-    public bool IsLive => isActiveAndEnabled && !AudioListener.pause &&
-        (microphone ? ready && !micPaused : source && source.isPlaying);
+#if UNITY_EDITOR
+    // Batch export reads the same mono PCM that is muxed into the movie.
+    [System.NonSerialized] public float[] exportPcm;
+    [System.NonSerialized] public int exportSample;
+#endif
+    public bool IsLive
+    {
+        get
+        {
+#if UNITY_EDITOR
+            if(exportPcm!=null)return isActiveAndEnabled;
+#endif
+            return isActiveAndEnabled && !AudioListener.pause &&
+                (microphone ? ready && !micPaused : source && source.isPlaying);
+        }
+    }
     public AudioClip ActiveClip => microphone ? recording : source.clip;
     readonly Color[] pixels=new Color[12];
     Texture2D bus;
@@ -187,6 +201,17 @@ public sealed class FloraAudioManager : MonoBehaviour
     void Update()
     {
         if(dirty) RefreshLocal();
+#if UNITY_EDITOR
+        if(exportPcm!=null)
+        {
+            int start=exportSample-AudioAnalyzer.Size/2+exportPcm.Length;
+            for(int i=0;i<AudioAnalyzer.Size;i++)
+                analyzer.samples[i]=exportPcm[(start+i)%exportPcm.Length]*masterVolume;
+            analyzer.Process(48000,1f/60,preset?preset:fallback,profile,sensitivity,levels);
+            Publish();
+            return;
+        }
+#endif
         if(input==InputMode.Microphone)
         {
             if(microphone && device!=microphoneDevice)StopMicrophone();

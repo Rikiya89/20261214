@@ -49,3 +49,18 @@ Build Profiles やプロジェクト全体のレンダリング設定は自動�
 - シェーダーのグローバル値は 0〜1 です。`_AudioLevel` は音量、`_AudioBands[2]` は 20 Hz〜20 kHz（上限はナイキスト周波数）の対数8帯域を低域から順に float4 × 2 に格納します。`_AudioBass`、`_AudioMid`、`_AudioHigh` は順に先頭3帯域、中間3帯域、末尾2帯域の最大値です。`_AudioBeat` は各ビンの強度の増加量を直近の平均と分散に照らして検出したアタックで、一定のテンポを保証しません。
 - **マテリアルの反応量**：生成フォルダの花や環境のマテリアルを選び、Inspector の **Zone response** で全体の反応量を調整します。**Audio / 4 additive routes** で各行を開くと、音域（Channel）と反応先（Destination）、乗数（Multiplier）、オフセット（Offset）、上下限（Minimum / Maximum）、有効・無効（Enabled）を最大4系統分変更できます。シーンの再生成は不要です。
 
+
+## First Light の縦動画を書き出す
+
+macOS で Unity 6000.7.1f1 と FFmpeg（libx264、AAC）を使います。Unity で開いていないプロジェクトのルートから実行してください。作業用の RGB データに約 6.12 GB 必要です。既に同名のファイルがある場合は先に別名で保存してください。
+
+```bash
+/Applications/Unity/Hub/Editor/6000.7.1f1/Unity.app/Contents/MacOS/Unity \
+  -batchmode -projectPath "$PWD" -executeMethod FloraPortrait.Run \
+  -logFile "$PWD/portrait.log" &&
+  Tools/encode-portrait.sh
+```
+
+Unity は Play Mode で展示シーンを描画し、自動終了します。描画に GPU が必要です。起動引数に `-quit` や `-nographics` は付けません。出力は `Recordings/FLORA-First-Light.mp4`（1080×1920、60 fps、16秒）です。動画の確認後、作業用の `Recordings/FirstLight.rgb` は削除できます。
+
+このプリセットは付属の First Light（48 kHz、モノラル、16-bit PCM）専用です。カメラは16秒で一往復し、解析窓の中心は毎フレーム800サンプル進みます。音声には元の WAV を使います。会場内の位置によるフィルターは収録しません。映像の末尾24フレームには、同じ音声位置の開始前映像を重ねています。

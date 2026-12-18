@@ -76,6 +76,16 @@ namespace Flora
             motor.enabled=true;
         }
 
+        public void FrameCapture(float seconds,bool move)
+        {
+            if(!shot)return;
+            float push=.5f-.5f*Mathf.Cos(seconds*Mathf.PI/8);
+            float beat=move&&audioManager.shockwaves?Mathf.Clamp01(Shader.GetGlobalFloat(Beat)*audioManager.reactionIntensity):0;
+            shot.fieldOfView=76-18*push-.55f*beat;
+            heading=4*push;
+            Orient();
+        }
+
         void Update()
         {
             var k=Keyboard.current;
@@ -85,11 +95,7 @@ namespace Flora
                 if(!audioManager||k!=null&&k.escapeKey.wasPressedThisFrame){EndCapture();return;}
                 bool move=!audioManager.reduceMotion&&audioManager.quality>0;
                 if(move)elapsed+=Time.deltaTime*audioManager.animationSpeed;
-                float push=.5f-.5f*Mathf.Cos(elapsed*Mathf.PI/8);
-                float beat=move&&audioManager.shockwaves?Mathf.Clamp01(Shader.GetGlobalFloat(Beat)*audioManager.reactionIntensity):0;
-                shot.fieldOfView=76-18*push-.55f*beat;
-                heading=4*push;
-                Orient();
+                FrameCapture(elapsed,move);
                 return;
             }
             var m=Mouse.current;
